@@ -1,0 +1,400 @@
+{
+  "id": "appelManque03",
+  "name": "Appel manqué - 3. Choix du créneau",
+  "active": false,
+  "nodes": [
+    {
+      "id": "313bc96a-c82f-5be2-8f40-f08ce9986bbc",
+      "name": "Choix du créneau",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "appel-manque/creneau",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "b2477e54-2826-57fa-904b-088ac5b7a6d7"
+    },
+    {
+      "id": "8ff51fc6-c034-51b9-965a-352fca39f776",
+      "name": "Lire la demande",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_demandes"
+        },
+        "matchType": "allConditions",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ref",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.ref }}"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "779d95a1-ca2b-5c2f-9bab-a5eca8bef18c",
+      "name": "Lire l'agenda",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_visites"
+        },
+        "matchType": "allConditions",
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "d320a998-a87b-5184-95d7-f69db883be01",
+      "name": "Vérifier que c'est libre",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Fonctions communes, recopiées en tête de chaque nœud Code par build_workflows.py.\nconst CONFIG = {\"entreprise\": \"Peinture Démo\", \"email_artisan\": \"artisan@example.com\", \"base\": {\"commune\": \"Guingamp\", \"lat\": 48.5626, \"lon\": -3.1505}, \"ollama\": {\"url\": \"http://host.docker.internal:11434\", \"modele\": \"mistral\"}}; // remplacé par le contenu de config.json à la génération\nconst ENTREPRISE = CONFIG.entreprise;\nconst EMAIL_ARTISAN = CONFIG.email_artisan;\nconst BASE = CONFIG.base;\nconst TZ = 'Europe/Paris';\nconst isoParis = (d) => d.toLocaleDateString('sv-SE', { timeZone: TZ });\nconst heureParis = (d) => d.toLocaleTimeString('fr-FR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });\nconst ajouterJours = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);\nconst jourLong = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');\nconst heureTexte = (h) => h.replace(/^0/, '').replace(':', ' h ').replace(/ h 00$/, ' h');\nconst sansAccent = (t) => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/-/g, ' ').replace(/\\s+/g, ' ').trim();\nconst echap = (t) => String(t ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst euros = (n) => String(Math.round(n)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ') + ' €';\nconst surfaceTexte = (m2) => String(m2).replace('.', ',') + ' m²';\n\n// Distance routière approchée : vol d'oiseau + 25 %\nfunction km(a, b) {\n  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;\n  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;\n  return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25);\n}\n\n// Les 11 jours fériés nationaux d'une année, au format AAAA-MM-JJ : 8 dates fixes, puis le lundi de Pâques (Pâques + 1),\n// l'Ascension (+ 39) et le lundi de Pentecôte (+ 50). Pâques est calculé avec l'algorithme de Meeus/Jones/Butcher,\n// valable pour toute année du calendrier grégorien ; les lettres a à m sont celles de sa forme publiée.\nfunction joursFeries(annee) {\n  const a = annee % 19, b = Math.floor(annee / 100), c = annee % 100, d = Math.floor(b / 4), e = b % 4;\n  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;\n  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);\n  const mois = Math.floor((h + l - 7 * m + 114) / 31), jour = ((h + l - 7 * m + 114) % 31) + 1;\n  const paques = `${annee}-${String(mois).padStart(2, '0')}-${String(jour).padStart(2, '0')}`;\n  return ['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].map((x) => `${annee}-${x}`)\n    .concat([1, 39, 50].map((n) => ajouterJours(paques, n)));\n}\nconst estOuvre = (iso) => {\n  const j = new Date(iso + 'T12:00:00Z').getUTCDay();\n  return j !== 0 && j !== 6 && !joursFeries(+iso.slice(0, 4)).includes(iso);\n};\nfunction joursOuvres(depuis, nombre) {\n  const liste = [];\n  for (let n = 1; liste.length < nombre; n++) { const j = ajouterJours(depuis, n); if (estOuvre(j)) liste.push(j); }\n  return liste;\n}\n\n// Deux visites se gênent si elles commencent à moins de 1 h 30 l'une de l'autre\nconst minutes = (h) => +h.slice(0, 2) * 60 + +h.slice(3);\nconst seGenent = (heureA, heureB) => Math.abs(minutes(heureA) - minutes(heureB)) < 90;\n\n// Suivi d'une demande\nconst ligne = (d) => ({ ref: d.ref, etape: d.etape, details: JSON.stringify(d) });\nconst dire = (d, de, texte) => d.messages.push({ de, texte, t: Date.now(), heure: heureParis(new Date()) });\nconst noter = (d, titre, detail = '') => d.journal.push({ t: Date.now(), titre, detail });\n\n// Habillage commun des emails\nconst emailHtml = (surtitre, titre, corps) => `\n<div style=\"margin:0;padding:24px 12px;background:#eef1f3;font-family:'Segoe UI',Arial,sans-serif;color:#1d2b36\">\n<div style=\"max-width:600px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden\">\n<div style=\"padding:22px 26px;background:#1f3a4d;color:#ffffff\">\n<div style=\"font-size:13px;color:#c9d8e2\">${surtitre}</div>\n<div style=\"font-size:22px;font-weight:600;margin-top:4px;line-height:1.3\">${titre}</div>\n</div>\n<div style=\"padding:22px 26px;font-size:15px;line-height:1.55\">${corps}</div>\n<div style=\"padding:14px 26px;border-top:1px solid #e3e8ec;font-size:12px;color:#5d6d79\">Démonstration pour ${echap(ENTREPRISE)}, entreprise fictive.</div></div></div>`;\n// Le client a choisi : on revérifie que le créneau est libre, on réserve, on prépare la fiche de visite.\nconst d = JSON.parse($('Lire la demande').first().json.details || 'null');\nconst choix = parseInt($('Choix du créneau').first().json.body?.choix, 10);\nconst c = d && d.creneaux[choix - 1];\nif (!c || d.rdv) return [];\nconst visites = $input.all().map((i) => i.json).filter((v) => v.iso);\nconst f = d.fiche;\ndire(d, 'client', String(choix));\n\nif (visites.some((v) => v.iso === c.iso && seGenent(v.heure, c.heure))) {\n  const restants = d.creneaux.filter((x) => x !== c);\n  d.creneaux = restants;\n  noter(d, 'Créneau pris entre-temps', 'Double réservation évitée');\n  if (!restants.length) d.etape = 'a_rappeler';\n  const reste = restants.map((x, i) => `\\n${i + 1}. ${x.texte}`).join('');\n  dire(d, 'entreprise', \"Désolé, ce créneau vient d'être pris. \" + (reste ? 'Il reste :' + reste : 'Nous vous rappelons pour en trouver un autre.'));\n  return [{ json: { ...ligne(d), ok: false } }];\n}\nd.rdv = c;\nd.etape = 'rdv';\ndire(d, 'entreprise', `C'est réservé : ${c.texte}, à ${f.commune}. À bientôt, ${ENTREPRISE}.`);\nconst detourTexte = c.detour ? `, ${c.detour} km de détour au lieu de ${f.km}` : `, il y est déjà ce jour-là`;\nnoter(d, 'Visite réservée', c.texte + (c.voisin ? detourTexte : ''));\nnoter(d, \"Fiche préparée pour l'artisan\", 'Email avec le rendez-vous pour son agenda');\n\n// Heure de Paris vers heure universelle, pour le fichier d'agenda\nconst enUtc = (iso, h) => {\n  const candidats = [1, 2].map((decalage) => new Date(Date.parse(`${iso}T${h}:00Z`) - decalage * 3600000)); // hiver, été\n  return candidats.find((x) => heureParis(x) === h);\n};\nconst ics = (x) => x.toISOString().replace(/[-:]|\\.\\d{3}/g, '');\nconst debut = enUtc(c.iso, c.heure);\n// Texte d'un champ .ics : un retour à la ligne brut (\\r\\n, \\r ou \\n) y couperait le champ, il devient « \\n » écrit en toutes lettres.\nconst propre = (t) => String(t).replace(/\\r\\n?/g, '\\n').replace(/\\\\/g, '\\\\\\\\').replace(/([,;])/g, '\\\\$1').replace(/\\n/g, '\\\\n');\nconst agenda = [\n  'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Demo//Visites//FR', 'BEGIN:VEVENT',\n  `UID:${d.ref}@demo`,\n  `DTSTAMP:${ics(new Date())}`,\n  `DTSTART:${ics(debut)}`,\n  `DTEND:${ics(new Date(+debut + 45 * 60000))}`,\n  `SUMMARY:${propre(`Visite ${f.nom || d.numero}, ${f.travaux.toLowerCase()}`)}`,\n  `LOCATION:${propre(f.commune)}`,\n  `DESCRIPTION:${propre(`Tél. ${d.numero}\\n${f.message}`)}`,\n  'END:VEVENT', 'END:VCALENDAR',\n].join('\\r\\n');\n\n// La fiche envoyée à l'artisan : une ligne de tableau par information, les lignes vides sont omises.\nconst STYLE_TITRE = 'padding:7px 14px 7px 0;color:#5d6d79;vertical-align:top;white-space:nowrap';\nconst rang = (titre, valeur) => `<tr><td style=\"${STYLE_TITRE}\">${titre}</td><td style=\"padding:7px 0\">${valeur}</td></tr>`;\nconst travaux = echap(f.travaux) + (f.surface ? `, ${surfaceTexte(f.surface)}` : '');\nconst montant = f.estimation\n  ? `${euros(f.estimation[0])} à ${euros(f.estimation[1])} <span style=\"color:#5d6d79\">(grille fictive)</span>`\n  : 'À chiffrer sur place';\nconst trajet = `Vous êtes déjà à ${echap(c.voisin)} ce jour-là${c.detour ? `, ${c.detour} km de détour` : ''}`;\nconst rangs = [\n  rang('Client', `<b>${echap(f.nom || 'Nom non précisé')}</b>`),\n  rang('Téléphone', echap(d.numero)),\n  rang('Travaux', travaux),\n  rang('Lieu', `${echap(f.commune)}, environ ${f.km} km`),\n  f.delai ? rang('Souhait', echap(f.delai)) : '',\n  rang('Montant probable', montant),\n  c.voisin ? rang('Trajet', trajet) : '',\n].join('');\nconst corps = `<table style=\"border-collapse:collapse;font-size:15px\">${rangs}</table>\n<p style=\"margin:16px 0 6px;color:#5d6d79\">Son message</p><div style=\"padding:12px 16px;background:#eef1f3;border-radius:8px\">${echap(f.message).replace(/\\n/g, '<br>')}</div>\n<p style=\"margin:16px 0 0\">Le rendez-vous est joint : ouvrez-le pour l'ajouter à votre agenda.</p>`;\nconst client = f.nom || d.numero;\nconst titre = c.texte.charAt(0).toUpperCase() + c.texte.slice(1);\nreturn [{\n  json: {\n    ...ligne(d),\n    ok: true,\n    visite: { ref: d.ref, iso: c.iso, heure: c.heure, commune: f.commune, lat: f.lat, lon: f.lon, client, type: 'visite' },\n    destinataire: EMAIL_ARTISAN,\n    sujet: `Visite réservée : ${client}, ${c.texte}`,\n    html: emailHtml('Nouvelle visite', echap(titre), corps),\n  },\n  binary: { agenda: { data: Buffer.from(agenda, 'utf8').toString('base64'), mimeType: 'text/calendar', fileName: 'visite.ics' } },\n}];\n"
+      }
+    },
+    {
+      "id": "197b7f38-d1da-536c-ae24-dd02d162ac48",
+      "name": "Enregistrer la demande",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -180
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_demandes"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "etape",
+              "displayName": "etape",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "details",
+              "displayName": "details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "value": {
+            "ref": "={{ $json.ref }}",
+            "etape": "={{ $json.etape }}",
+            "details": "={{ $json.details }}"
+          }
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ref",
+              "condition": "eq",
+              "keyValue": "={{ $json.ref }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3ffc045c-ff25-5ab0-845f-5e68e220a620",
+      "name": "Réservé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "ccb652c0-8a99-52b9-ba9d-a43ad0a8efc1",
+      "name": "Ajouter à l'agenda",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_visites"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "iso",
+              "displayName": "iso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "heure",
+              "displayName": "heure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "commune",
+              "displayName": "commune",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lat",
+              "displayName": "lat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lon",
+              "displayName": "lon",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "client",
+              "displayName": "client",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "value": {
+            "ref": "={{ $json.visite.ref }}",
+            "iso": "={{ $json.visite.iso }}",
+            "heure": "={{ $json.visite.heure }}",
+            "commune": "={{ $json.visite.commune }}",
+            "lat": "={{ $json.visite.lat }}",
+            "lon": "={{ $json.visite.lon }}",
+            "client": "={{ $json.visite.client }}",
+            "type": "={{ $json.visite.type }}"
+          }
+        }
+      }
+    },
+    {
+      "id": "25dd8a64-f75e-5e41-a663-859b16cf66ce",
+      "name": "Envoyer la fiche de visite",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        180
+      ],
+      "parameters": {
+        "sendTo": "={{ $json.destinataire }}",
+        "subject": "={{ $json.sujet }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "agenda"
+              }
+            ]
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Choix du créneau": {
+      "main": [
+        [
+          {
+            "node": "Lire la demande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire la demande": {
+      "main": [
+        [
+          {
+            "node": "Lire l'agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire l'agenda": {
+      "main": [
+        [
+          {
+            "node": "Vérifier que c'est libre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vérifier que c'est libre": {
+      "main": [
+        [
+          {
+            "node": "Réservé ?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Enregistrer la demande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réservé ?": {
+      "main": [
+        [
+          {
+            "node": "Ajouter à l'agenda",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Envoyer la fiche de visite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  }
+}

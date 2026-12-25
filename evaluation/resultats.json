@@ -1,0 +1,682 @@
+{
+  "date": "2026-12-25",
+  "ollama": "0.40.19",
+  "modele": "mistral:latest",
+  "digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "taille": "7.2B",
+  "quantification": "Q4_K_M",
+  "lignes": [
+    {
+      "id": 1,
+      "brut": "{\"nom\": \"Erwan Kerdoncuff\", \"commune\": \"Plouha\"}",
+      "modele_seul": {
+        "nom": "Erwan Kerdoncuff",
+        "commune": "Plouha"
+      },
+      "modele_et_regles": {
+        "nom": "Erwan Kerdoncuff",
+        "commune": "Plouha"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Plouha"
+      }
+    },
+    {
+      "id": 2,
+      "brut": "{\"nom\": \"Mme Quéré\", \"commune\": \"Pontrieux\"}",
+      "modele_seul": {
+        "nom": "Mme Quéré",
+        "commune": "Pontrieux"
+      },
+      "modele_et_regles": {
+        "nom": "Mme Quéré",
+        "commune": "Pontrieux"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 3,
+      "brut": "{\"nom\": \"Nolwenn Morvan\", \"commune\": \"Tréguier\"}",
+      "modele_seul": {
+        "nom": "Nolwenn Morvan",
+        "commune": "Tréguier"
+      },
+      "modele_et_regles": {
+        "nom": "Nolwenn Morvan",
+        "commune": "Tréguier"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Tréguier"
+      }
+    },
+    {
+      "id": 4,
+      "brut": "{\"nom\": \"M. Abgrall\", \"commune\": \"Saint-Brieuc\"}",
+      "modele_seul": {
+        "nom": "M. Abgrall",
+        "commune": "Saint-Brieuc"
+      },
+      "modele_et_regles": {
+        "nom": "M. Abgrall",
+        "commune": "Saint-Brieuc"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Saint-Brieuc"
+      }
+    },
+    {
+      "id": 5,
+      "brut": "{\"nom\": \"M. Tanguy\", \"commune\": \"Bourbriac\"}",
+      "modele_seul": {
+        "nom": "M. Tanguy",
+        "commune": "Bourbriac"
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": "Bourbriac"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Bourbriac"
+      }
+    },
+    {
+      "id": 6,
+      "brut": "{\"nom\": \"Gaëlle Rolland\", \"commune\": \"Louargat\"}",
+      "modele_seul": {
+        "nom": "Gaëlle Rolland",
+        "commune": "Louargat"
+      },
+      "modele_et_regles": {
+        "nom": "Gaëlle Rolland",
+        "commune": "Louargat"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 7,
+      "brut": "{\"nom\": \"Le Bris\", \"commune\": \"Belle-Isle-en-Terre\"}",
+      "modele_seul": {
+        "nom": "Le Bris",
+        "commune": "Belle-Isle-en-Terre"
+      },
+      "modele_et_regles": {
+        "nom": "Le Bris",
+        "commune": "Belle-Isle-en-Terre"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Belle-Isle-en-Terre"
+      }
+    },
+    {
+      "id": 8,
+      "brut": "{\"nom\": \"Karim Benali\", \"commune\": \"Ploumagoar\"}",
+      "modele_seul": {
+        "nom": "Karim Benali",
+        "commune": "Ploumagoar"
+      },
+      "modele_et_regles": {
+        "nom": "Karim Benali",
+        "commune": "Ploumagoar"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 9,
+      "brut": "{\"nom\": \"Thi Nguyen\", \"commune\": \"Plérin\"}",
+      "modele_seul": {
+        "nom": "Thi Nguyen",
+        "commune": "Plérin"
+      },
+      "modele_et_regles": {
+        "nom": "Thi Nguyen",
+        "commune": "Plérin"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Plérin"
+      }
+    },
+    {
+      "id": 10,
+      "brut": "{\"nom\": \"Mme Jouan\", \"commune\": \"Étables-sur-Mer\"}",
+      "modele_seul": {
+        "nom": "Mme Jouan",
+        "commune": "Étables-sur-Mer"
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": "Étables-sur-Mer"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Étables-sur-Mer"
+      }
+    },
+    {
+      "id": 11,
+      "brut": "{\"nom\": \"Claire Bodin\", \"commune\": \"La Roche-Jaudy\"}",
+      "modele_seul": {
+        "nom": "Claire Bodin",
+        "commune": "La Roche-Jaudy"
+      },
+      "modele_et_regles": {
+        "nom": "Claire Bodin",
+        "commune": "La Roche-Jaudy"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "La Roche-Jaudy"
+      }
+    },
+    {
+      "id": 12,
+      "brut": "{\"nom\": \"Paul O'Connor\", \"commune\": \"Ploubazlanec\"}",
+      "modele_seul": {
+        "nom": "Paul O'Connor",
+        "commune": "Ploubazlanec"
+      },
+      "modele_et_regles": {
+        "nom": "Paul O'Connor",
+        "commune": "Ploubazlanec"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Ploubazlanec"
+      }
+    },
+    {
+      "id": 13,
+      "brut": "{\"nom\": \"\", \"commune\": \"\"}",
+      "modele_seul": {
+        "nom": "",
+        "commune": ""
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": ""
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 14,
+      "brut": "{\"nom\": \"\", \"commune\": \"\"}",
+      "modele_seul": {
+        "nom": "",
+        "commune": ""
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": ""
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 15,
+      "brut": "{\"nom\":\"\",\"commune\":\"Ville vide dans le message\"}",
+      "modele_seul": {
+        "nom": "",
+        "commune": "Ville vide dans le message"
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": ""
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 16,
+      "brut": "{\"nom\":\"\",\"commune\":\"Plestin-les-Grèves\"}",
+      "modele_seul": {
+        "nom": "",
+        "commune": "Plestin-les-Grèves"
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": "Plestin-les-Grèves"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Plestin-les-Grèves"
+      }
+    },
+    {
+      "id": 17,
+      "brut": "{\"nom\": \"Loïc Guégan\", \"commune\": \"\"}",
+      "modele_seul": {
+        "nom": "Loïc Guégan",
+        "commune": ""
+      },
+      "modele_et_regles": {
+        "nom": "Loïc Guégan",
+        "commune": ""
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 18,
+      "brut": "{\"nom\": \"\", \"commune\": \"\"}",
+      "modele_seul": {
+        "nom": "",
+        "commune": ""
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": ""
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 19,
+      "brut": "{\"nom\":\"\", \"commune\":\"Les Côtes-d'Armor\"}",
+      "modele_seul": {
+        "nom": "",
+        "commune": "Les Côtes-d'Armor"
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": "Les Côtes-d'Armor"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 20,
+      "brut": "{\"nom\":\"\", \"commune\":\"Kerhuel\"}",
+      "modele_seul": {
+        "nom": "",
+        "commune": "Kerhuel"
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": "Kerhuel"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 21,
+      "brut": "{\"nom\": \"M. Lebras\", \"commune\": \"Gingannap\"}",
+      "modele_seul": {
+        "nom": "M. Lebras",
+        "commune": "Gingannap"
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": ""
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 22,
+      "brut": "{\"nom\": \"Julie\", \"commune\": \"Painpol\"}",
+      "modele_seul": {
+        "nom": "Julie",
+        "commune": "Painpol"
+      },
+      "modele_et_regles": {
+        "nom": "Julie",
+        "commune": "Painpol"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 23,
+      "brut": "{\"nom\": \"Mme Perrot\", \"commune\": \"Lannion\"}",
+      "modele_seul": {
+        "nom": "Mme Perrot",
+        "commune": "Lannion"
+      },
+      "modele_et_regles": {
+        "nom": "Mme Perrot",
+        "commune": "Lannion"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 24,
+      "brut": "{\"nom\": \"Mme Lemoal\", \"commune\": \"Saint-Quay-Portrieux\"}",
+      "modele_seul": {
+        "nom": "Mme Lemoal",
+        "commune": "Saint-Quay-Portrieux"
+      },
+      "modele_et_regles": {
+        "nom": "Mme Lemoal",
+        "commune": ""
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 25,
+      "brut": "{\"nom\": \"Jean Marc Hervé\", \"commune\": \"Begard\"}",
+      "modele_seul": {
+        "nom": "Jean Marc Hervé",
+        "commune": "Begard"
+      },
+      "modele_et_regles": {
+        "nom": "Jean Marc Hervé",
+        "commune": "Begard"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 26,
+      "brut": "{\"nom\": \"Mme Kergoat\", \"commune\": \"Perros Guirrec\"}",
+      "modele_seul": {
+        "nom": "Mme Kergoat",
+        "commune": "Perros Guirrec"
+      },
+      "modele_et_regles": {
+        "nom": "Mme Kergoat",
+        "commune": "Perros Guirrec"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 27,
+      "brut": "{\"nom\": \"M. Simon\", \"commune\": \"Ploeuc sur Lié\"}",
+      "modele_seul": {
+        "nom": "M. Simon",
+        "commune": "Ploeuc sur Lié"
+      },
+      "modele_et_regles": {
+        "nom": "M. Simon",
+        "commune": "Ploeuc sur Lié"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 28,
+      "brut": "{\"nom\": \"Anne Le Roux\", \"commune\": \"Trébeurden\"}",
+      "modele_seul": {
+        "nom": "Anne Le Roux",
+        "commune": "Trébeurden"
+      },
+      "modele_et_regles": {
+        "nom": "Anne Le Roux",
+        "commune": "Trébeurden"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Trébeurden"
+      }
+    },
+    {
+      "id": 29,
+      "brut": "{\"nom\": \"Marc Bothorel\", \"commune\": \"Plouézec\"}",
+      "modele_seul": {
+        "nom": "Marc Bothorel",
+        "commune": "Plouézec"
+      },
+      "modele_et_regles": {
+        "nom": "Marc Bothorel",
+        "commune": "Plouézec"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Paimpol"
+      }
+    },
+    {
+      "id": 30,
+      "brut": "{\"nom\": \"Sophie et Julien Caradec\", \"commune\": \"Guingamp\"}",
+      "modele_seul": {
+        "nom": "Sophie et Julien Caradec",
+        "commune": "Guingamp"
+      },
+      "modele_et_regles": {
+        "nom": "Sophie et Julien Caradec",
+        "commune": "Guingamp"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Guingamp"
+      }
+    },
+    {
+      "id": 31,
+      "brut": "{\"nom\":\"\", \"commune\":\"Pabu\"}",
+      "modele_seul": {
+        "nom": "",
+        "commune": "Pabu"
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": "Pabu"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Pabu"
+      }
+    },
+    {
+      "id": 32,
+      "brut": "{\"nom\": \"M. Lucas\", \"commune\": \"Quintin\"}",
+      "modele_seul": {
+        "nom": "M. Lucas",
+        "commune": "Quintin"
+      },
+      "modele_et_regles": {
+        "nom": "M. Lucas",
+        "commune": "Quintin"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Quintin"
+      }
+    },
+    {
+      "id": 33,
+      "brut": "{\"nom\": \"Berthou\", \"commune\": \"Plouaret\"}",
+      "modele_seul": {
+        "nom": "Berthou",
+        "commune": "Plouaret"
+      },
+      "modele_et_regles": {
+        "nom": "Berthou",
+        "commune": "Plouaret"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Morlaix"
+      }
+    },
+    {
+      "id": 34,
+      "brut": "{\"nom\": \"Directeur\", \"commune\": \"Paris\"}",
+      "modele_seul": {
+        "nom": "Directeur",
+        "commune": "Paris"
+      },
+      "modele_et_regles": {
+        "nom": "Directeur",
+        "commune": "Paris"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 35,
+      "brut": "{\"nom\": \"Jean Dupont\", \"commune\": \"Brest\"}",
+      "modele_seul": {
+        "nom": "Jean Dupont",
+        "commune": "Brest"
+      },
+      "modele_et_regles": {
+        "nom": "Jean Dupont",
+        "commune": "Brest"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Callac"
+      }
+    },
+    {
+      "id": 36,
+      "brut": "{\"nom\": \"M. Dupont\", \"commune\": \"Paris\"}",
+      "modele_seul": {
+        "nom": "M. Dupont",
+        "commune": "Paris"
+      },
+      "modele_et_regles": {
+        "nom": "",
+        "commune": ""
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 37,
+      "brut": "{\"nom\": \"Yves Marec\", \"commune\": \"Lézardrieux\"}",
+      "modele_seul": {
+        "nom": "Yves Marec",
+        "commune": "Lézardrieux"
+      },
+      "modele_et_regles": {
+        "nom": "Yves Marec",
+        "commune": "Lézardrieux"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Lézardrieux"
+      }
+    },
+    {
+      "id": 38,
+      "brut": "{\"nom\": \"Paul\", \"commune\": \"Lannion\"}",
+      "modele_seul": {
+        "nom": "Paul",
+        "commune": "Lannion"
+      },
+      "modele_et_regles": {
+        "nom": "Paul",
+        "commune": "Lannion"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Lannion"
+      }
+    },
+    {
+      "id": 39,
+      "brut": "{\"nom\": \"Mme Saint-Brieuc\", \"commune\": \"\"}",
+      "modele_seul": {
+        "nom": "Mme Saint-Brieuc",
+        "commune": ""
+      },
+      "modele_et_regles": {
+        "nom": "Mme Saint-Brieuc",
+        "commune": ""
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 40,
+      "brut": "{\"nom\": \"Kerleau\", \"commune\": \"Prat\"}",
+      "modele_seul": {
+        "nom": "Kerleau",
+        "commune": "Prat"
+      },
+      "modele_et_regles": {
+        "nom": "Kerleau",
+        "commune": "Prat"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Prat"
+      }
+    },
+    {
+      "id": 41,
+      "brut": "{\"nom\": \"Mme Le Floch\", \"commune\": \"Pédernec\"}",
+      "modele_seul": {
+        "nom": "Mme Le Floch",
+        "commune": "Pédernec"
+      },
+      "modele_et_regles": {
+        "nom": "Mme Le Floch",
+        "commune": "Pédernec"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": ""
+      }
+    },
+    {
+      "id": 42,
+      "brut": "{\"nom\": \"Martin\", \"commune\": \"Trégastel\"}",
+      "modele_seul": {
+        "nom": "Martin",
+        "commune": "Trégastel"
+      },
+      "modele_et_regles": {
+        "nom": "Martin",
+        "commune": "Trégastel"
+      },
+      "regles_seules": {
+        "nom": "",
+        "commune": "Trégastel"
+      }
+    }
+  ]
+}

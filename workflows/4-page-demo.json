@@ -1,0 +1,561 @@
+{
+  "id": "appelManque04",
+  "name": "Appel manqué - 4. Page de démonstration",
+  "active": false,
+  "nodes": [
+    {
+      "id": "2442ba32-61c9-5810-a56d-de12c459a5b7",
+      "name": "Ouvrir la page",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "appel-manque",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "1bb9636a-abf3-5d2b-8bc7-ffe687798c31"
+    },
+    {
+      "id": "43d6fce0-dec9-5e4a-be2e-ffd3e118c764",
+      "name": "Afficher la page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Aucune demande perdue</title>\n<style>\n  :root { --encre: #1d2b36; --doux: #566773; --trait: #d7dee3; --fond: #eef1f3; --carte: #fff; --bleu: #1f3a4d; --rouge: #a8401f }\n  * { box-sizing: border-box }\n  [hidden] { display: none !important }\n  body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 \"Segoe UI\", system-ui, sans-serif }\n  h2 { font-size: 16px; margin: 0 0 12px; font-weight: 600 }\n  ol { list-style: none; margin: 0; padding: 0 }\n\n  header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 18px 28px; background: var(--bleu); color: #fff }\n  header div { flex: 1 1 300px }\n  header p { margin: 0; color: #c9d8e2; font-size: 14px }\n  h1 { font-size: 22px; margin: 0; font-weight: 600 }\n\n  button { font: inherit; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer }\n  button:focus-visible, textarea:focus-visible { outline: 3px solid #7fb2d1; outline-offset: 2px }\n  button:disabled { opacity: .5; cursor: default }\n  .fort { background: #f2b63c; color: #2b2003; font-weight: 600 }\n  .discret { background: transparent; color: #fff; border: 1px solid #6f8ca0 }\n\n  main { display: grid; grid-template-columns: 340px minmax(260px, 1fr) minmax(320px, 1.15fr); gap: 24px; padding: 24px 28px; max-width: 1500px; margin: auto; align-items: start }\n  .carte { background: var(--carte); border-radius: 12px; padding: 18px 20px }\n  .carte + .carte { margin-top: 20px }\n  .vide { color: var(--doux); margin: 0 }\n  #erreur { margin: 16px 28px 0; padding: 12px 16px; background: #fbeae6; color: #7a2c14; border-radius: 8px }\n\n  /* Téléphone du client */\n  .tel { background: #17232c; border-radius: 34px; padding: 12px }\n  .ecran { background: #fff; border-radius: 24px; height: 620px; display: flex; flex-direction: column; overflow: hidden }\n  .haut { padding: 14px 18px; border-bottom: 1px solid var(--trait); font-weight: 600 }\n  .haut small { display: block; font-weight: 400; color: var(--doux) }\n  #fil { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px }\n  .bulle { max-width: 85%; padding: 9px 13px; border-radius: 16px; white-space: pre-line; overflow-wrap: anywhere; font-size: 15px; line-height: 1.4 }\n  .entreprise { background: #e6ebee; align-self: flex-start; border-bottom-left-radius: 4px }\n  .client { background: #1c6d9e; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px }\n  .ecrit { color: var(--doux); font-size: 14px }\n  .saisie { border-top: 1px solid var(--trait); padding: 10px }\n  .saisie form { display: flex; gap: 8px }\n  .saisie button { background: #1c6d9e; color: #fff; padding: 8px 12px }\n  textarea { flex: 1; min-width: 0; font: inherit; font-size: 15px; border: 1px solid #b5c1c9; border-radius: 12px; padding: 8px 10px; resize: none; height: 62px; color: inherit; background: #fff }\n  .idees { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px }\n  .saisie .idees button { background: #e3edf3; color: var(--bleu); font-size: 13px; padding: 6px 10px }\n\n  /* Journal, fiche, agenda */\n  #journal li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--trait) }\n  #journal li:first-child { border: 0; padding-top: 0 }\n  #journal li.seul { display: block }\n  #journal time { color: var(--doux); font-size: 14px; font-variant-numeric: tabular-nums }\n  #journal b { font-weight: 600 }\n  #journal span { display: block; color: var(--doux); font-size: 14px }\n  .titre { font-size: 19px; font-weight: 600; margin: 0 0 10px }\n  .urgent { color: var(--rouge) }\n  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0 }\n  dt { color: var(--doux) }\n  dd { margin: 0; overflow-wrap: anywhere }\n  .jour { display: grid; grid-template-columns: 165px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--trait); font-size: 15px }\n  .jour:first-child { border: 0 }\n  .jour > span { color: var(--doux) }\n  .jour p { margin: 0 }\n  .jour .neuf { background: #dff0e6; color: #17482d; border-radius: 6px; padding: 3px 8px; margin: 2px -8px; font-weight: 600 }\n\n  @media (max-width: 1080px) {\n    main { grid-template-columns: 1fr; padding: 18px 16px }\n    .tel { max-width: 380px; width: 100%; margin: auto }\n    .ecran { height: 540px }\n    header { padding: 16px }\n  }\n</style>\n</head>\n<body>\n<header>\n  <div><h1>Aucune demande perdue</h1><p>Démonstration avec une entreprise fictive. Les SMS sont simulés, l'agenda et la grille de prix sont fictifs.</p></div>\n  <button class=\"fort\" id=\"appel\">Simuler un appel manqué</button>\n  <button class=\"discret\" id=\"zero\">Remettre à zéro</button>\n</header>\n<div id=\"erreur\" role=\"alert\" hidden></div>\n<main>\n  <section>\n    <h2>Le téléphone du client</h2>\n    <div class=\"tel\"><div class=\"ecran\">\n      <div class=\"haut\"><span id=\"entreprise\">Peinture Démo</span><small id=\"numero\">En attente d'un appel</small></div>\n      <div id=\"fil\" aria-live=\"polite\"></div>\n      <div class=\"saisie\">\n        <div class=\"idees\" id=\"idees\"></div>\n        <form id=\"envoi\"><textarea id=\"texte\" aria-label=\"Réponse du client\" placeholder=\"Réponse du client\" disabled></textarea><button disabled>Envoyer</button></form>\n      </div>\n    </div></div>\n  </section>\n  <section class=\"carte\">\n    <h2>Ce qui se passe pendant que l'artisan travaille</h2>\n    <ol id=\"journal\"><li class=\"seul\"><p class=\"vide\">Cliquez sur « Simuler un appel manqué ».</p></li></ol>\n  </section>\n  <section>\n    <div class=\"carte\"><h2>Ce que l'artisan retrouve le soir</h2><div id=\"fiche\"><p class=\"vide\">La demande apparaîtra ici, prête à traiter.</p></div></div>\n    <div class=\"carte\"><h2>Son agenda</h2><div id=\"agenda\"></div></div>\n  </section>\n</main>\n<script>\nconst API = (location.protocol.startsWith('http') ? location.origin : 'http://localhost:5678') + '/webhook/appel-manque/';\nconst IDEES = [\n  ['Façade', 'Bonjour, je voudrais refaire la façade de ma maison à Plouagat, à peu près 140 m² de murs, pour le printemps si possible. Yann Le Goff'],\n  ['Urgence', 'Bonjour, on a un dégât des eaux au plafond du salon, la peinture cloque et ça goutte encore. Environ 25 m2, à Bégard. Mme Riou'],\n  ['Demande vague', \"C'est pour un devis\"],\n];\n\nconst $ = (id) => document.getElementById(id);\nlet ref = null;       // demande suivie par la page\nlet demande = null;   // son dernier état connu\nlet occupe = false;   // message envoyé, réponse attendue\nlet envoiA = 0;       // nombre de messages au moment de l'envoi\nlet dernierRendu = '';\n\n// Tout le texte passe par textContent : un message contenant du HTML est affiché, jamais interprété.\nconst el = (balise, classe, texte) => {\n  const e = document.createElement(balise);\n  if (classe) e.className = classe;\n  if (texte !== undefined) e.textContent = texte;\n  return e;\n};\nconst eur = (n) => n.toLocaleString('fr-FR') + ' €';\nconst erreur = (texte) => { $('erreur').hidden = !texte; $('erreur').textContent = texte || ''; };\n\nasync function poster(chemin, corps) {\n  const r = await fetch(API + chemin, { method: 'POST', body: new URLSearchParams(corps) });\n  if (!r.ok) throw new Error(r.status);\n  return r;\n}\n\nfunction dessinerAgenda(jours) {\n  $('agenda').replaceChildren(...jours.map((j) => {\n    const visites = el('div');\n    if (!j.visites.length) visites.append(el('p', 'vide', 'Libre'));\n    j.visites.forEach((v) => visites.append(el('p', ref && v.ref === ref ? 'neuf' : '', `${v.heure} · ${v.commune}, ${v.client}`)));\n    const jour = el('div', 'jour');\n    jour.append(el('span', '', j.titre), visites);\n    return jour;\n  }));\n}\n\nfunction dessinerConversation(d) {\n  const fil = $('fil');\n  $('numero').textContent = 'Conversation avec ' + d.numero;\n  fil.replaceChildren(...d.messages.map((m) => el('div', 'bulle ' + (m.de === 'client' ? 'client' : 'entreprise'), m.texte)));\n  if (d.etape === 'analyse' || occupe) fil.append(el('div', 'ecrit', $('entreprise').textContent + ' écrit…'));\n  fil.scrollTop = fil.scrollHeight;\n}\n\nfunction dessinerJournal(d) {\n  $('journal').replaceChildren(...d.journal.map((x) => {\n    const s = Math.round((x.t - d.debut) / 1000);\n    const texte = el('div');\n    texte.append(el('b', '', x.titre));\n    if (x.detail) texte.append(el('span', '', x.detail));\n    const l = el('li');\n    l.append(el('time', '', s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60)), texte);\n    return l;\n  }));\n}\n\nfunction dessinerFiche(d) {\n  const f = d.fiche;\n  if (!f || d.etape === 'analyse') return;\n  const dl = el('dl');\n  const rang = (a, b) => { if (b) dl.append(el('dt', '', a), el('dd', '', b)); };\n  rang('Téléphone', d.numero);\n  rang('Travaux', f.travaux ? f.travaux + (f.surface ? `, ${String(f.surface).replace('.', ',')} m²` : '') : 'À préciser');\n  rang('Lieu', f.commune ? f.commune + (f.km != null ? `, environ ${f.km} km` : '') : 'À préciser');\n  rang('Souhait', f.delai);\n  rang('Montant probable', f.estimation ? `${eur(f.estimation[0])} à ${eur(f.estimation[1])} (grille fictive)` : '');\n  rang('Visite', d.rdv ? d.rdv.texte : 'Pas encore réservée');\n  if (d.rdv && d.rdv.voisin) rang('Trajet', `Déjà à ${d.rdv.voisin} ce jour-là` + (d.rdv.detour ? ` : ${d.rdv.detour} km de détour` : ''));\n  $('fiche').replaceChildren(el('p', 'titre' + (f.urgent ? ' urgent' : ''), (f.urgent ? 'Urgent : ' : '') + (f.nom || 'Client sans nom')), dl);\n}\n\nfunction dessinerSaisie(d) {\n  const ouvert = ['sms', 'question', 'creneaux'].includes(d.etape) && !occupe;\n  $('texte').disabled = !ouvert;\n  $('envoi').querySelector('button').disabled = !ouvert;\n  let idees = [];\n  if (ouvert && d.etape === 'creneaux') idees = d.creneaux.map((c, i) => [String(i + 1), String(i + 1), c.texte]);\n  else if (ouvert && d.etape === 'question') idees = [['Répondre', 'Repeindre deux chambres à Paimpol, 45 m²']];\n  else if (ouvert) idees = IDEES;\n  $('idees').replaceChildren(...idees.map(([nom, texte, aide]) => {\n    const b = el('button', '', nom);\n    b.type = 'button';\n    if (aide) b.title = aide;\n    b.onclick = () => { $('texte').value = texte; $('texte').focus(); };\n    return b;\n  }));\n}\n\nfunction dessiner(etat) {\n  demande = etat.demandes.find((x) => x.ref === ref) || null;\n  const rendu = JSON.stringify([demande, etat.jours, occupe]);\n  if (rendu === dernierRendu) return; // rien de neuf : on ne touche pas à la page\n  dernierRendu = rendu;\n  dessinerAgenda(etat.jours);\n  if (!demande) return;\n  dessinerConversation(demande);\n  dessinerJournal(demande);\n  dessinerFiche(demande);\n  dessinerSaisie(demande);\n}\n\nasync function actualiser() {\n  try {\n    const r = await fetch(API + 'etat');\n    if (!r.ok) throw new Error(r.status);\n    const etat = await r.json();\n    const d = etat.demandes.find((x) => x.ref === ref);\n    if (occupe && d && d.messages.length > envoiA) occupe = false;\n    dessiner(etat);\n    erreur('');\n  } catch (x) {\n    erreur('La démonstration ne répond pas. Vérifiez que n8n est lancé, puis cliquez sur « Remettre à zéro ».');\n  }\n}\n\n$('appel').onclick = async () => {\n  $('appel').disabled = true;\n  try {\n    // 06 39 98 xx xx : plage réservée aux numéros fictifs\n    const fin = Array.from({ length: 2 }, () => String(Math.floor(Math.random() * 100)).padStart(2, '0')).join(' ');\n    ref = (await (await poster('appel', { numero: '06 39 98 ' + fin })).json()).ref;\n    $('fiche').replaceChildren(el('p', 'vide', 'La demande apparaîtra ici, prête à traiter.'));\n    $('texte').value = '';\n    occupe = false;\n    await actualiser();\n  } catch (x) {\n    erreur(\"L'appel n'a pas pu être simulé. Vérifiez que n8n est lancé.\");\n  }\n  $('appel').disabled = false;\n};\n\n$('envoi').onsubmit = async (ev) => {\n  ev.preventDefault();\n  const texte = $('texte').value.trim();\n  if (!texte || !demande) return;\n  $('texte').value = '';\n  occupe = true;\n  envoiA = demande.messages.length;\n  // « 2 », « le 2 », « le 2 svp » : choix d'un créneau. Le reste est un message ordinaire.\n  const numero = demande.etape === 'creneaux' && texte.match(/^\\D{0,12}([1-3])\\D{0,3}$/);\n  try {\n    if (numero && +numero[1] <= demande.creneaux.length) await poster('creneau', { ref, choix: numero[1] });\n    else await poster('reponse', { ref, texte });\n  } catch (x) {\n    occupe = false;\n    $('texte').value = texte;\n    erreur(\"Le message n'est pas parti. Réessayez.\");\n  }\n};\n\n$('texte').onkeydown = (ev) => {\n  if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); $('envoi').requestSubmit(); }\n};\n\n$('zero').onclick = async () => {\n  $('zero').disabled = true;\n  try { await poster('remise-a-zero', {}); location.reload(); } catch (x) { erreur('La remise à zéro a échoué.'); }\n  $('zero').disabled = false;\n};\n\n(async function boucle() { await actualiser(); setTimeout(boucle, 1500); })();\n</script>\n</body>\n</html>\n",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "a338ce6a-16ca-50dd-8294-cefd5d9671e8",
+      "name": "Demander l'état",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        180
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "appel-manque/etat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "5bec37c0-0f4f-56ff-89d4-9c04ea224155"
+    },
+    {
+      "id": "e522bdde-3f68-56b5-aac0-5d7ed9becfc4",
+      "name": "Lire les demandes",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        180
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_demandes"
+        },
+        "matchType": "allConditions",
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "650ee47d-1cca-5a7b-b928-3b62bf90e13a",
+      "name": "Lire l'agenda",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        180
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_visites"
+        },
+        "matchType": "allConditions",
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "abe5cf02-07a7-5271-84ae-814cb7774d78",
+      "name": "Préparer l'affichage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        180
+      ],
+      "parameters": {
+        "jsCode": "// Fonctions communes, recopiées en tête de chaque nœud Code par build_workflows.py.\nconst CONFIG = {\"entreprise\": \"Peinture Démo\", \"email_artisan\": \"artisan@example.com\", \"base\": {\"commune\": \"Guingamp\", \"lat\": 48.5626, \"lon\": -3.1505}, \"ollama\": {\"url\": \"http://host.docker.internal:11434\", \"modele\": \"mistral\"}}; // remplacé par le contenu de config.json à la génération\nconst ENTREPRISE = CONFIG.entreprise;\nconst EMAIL_ARTISAN = CONFIG.email_artisan;\nconst BASE = CONFIG.base;\nconst TZ = 'Europe/Paris';\nconst isoParis = (d) => d.toLocaleDateString('sv-SE', { timeZone: TZ });\nconst heureParis = (d) => d.toLocaleTimeString('fr-FR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });\nconst ajouterJours = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);\nconst jourLong = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');\nconst heureTexte = (h) => h.replace(/^0/, '').replace(':', ' h ').replace(/ h 00$/, ' h');\nconst sansAccent = (t) => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/-/g, ' ').replace(/\\s+/g, ' ').trim();\nconst echap = (t) => String(t ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst euros = (n) => String(Math.round(n)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ') + ' €';\nconst surfaceTexte = (m2) => String(m2).replace('.', ',') + ' m²';\n\n// Distance routière approchée : vol d'oiseau + 25 %\nfunction km(a, b) {\n  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;\n  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;\n  return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25);\n}\n\n// Les 11 jours fériés nationaux d'une année, au format AAAA-MM-JJ : 8 dates fixes, puis le lundi de Pâques (Pâques + 1),\n// l'Ascension (+ 39) et le lundi de Pentecôte (+ 50). Pâques est calculé avec l'algorithme de Meeus/Jones/Butcher,\n// valable pour toute année du calendrier grégorien ; les lettres a à m sont celles de sa forme publiée.\nfunction joursFeries(annee) {\n  const a = annee % 19, b = Math.floor(annee / 100), c = annee % 100, d = Math.floor(b / 4), e = b % 4;\n  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;\n  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);\n  const mois = Math.floor((h + l - 7 * m + 114) / 31), jour = ((h + l - 7 * m + 114) % 31) + 1;\n  const paques = `${annee}-${String(mois).padStart(2, '0')}-${String(jour).padStart(2, '0')}`;\n  return ['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].map((x) => `${annee}-${x}`)\n    .concat([1, 39, 50].map((n) => ajouterJours(paques, n)));\n}\nconst estOuvre = (iso) => {\n  const j = new Date(iso + 'T12:00:00Z').getUTCDay();\n  return j !== 0 && j !== 6 && !joursFeries(+iso.slice(0, 4)).includes(iso);\n};\nfunction joursOuvres(depuis, nombre) {\n  const liste = [];\n  for (let n = 1; liste.length < nombre; n++) { const j = ajouterJours(depuis, n); if (estOuvre(j)) liste.push(j); }\n  return liste;\n}\n\n// Deux visites se gênent si elles commencent à moins de 1 h 30 l'une de l'autre\nconst minutes = (h) => +h.slice(0, 2) * 60 + +h.slice(3);\nconst seGenent = (heureA, heureB) => Math.abs(minutes(heureA) - minutes(heureB)) < 90;\n\n// Suivi d'une demande\nconst ligne = (d) => ({ ref: d.ref, etape: d.etape, details: JSON.stringify(d) });\nconst dire = (d, de, texte) => d.messages.push({ de, texte, t: Date.now(), heure: heureParis(new Date()) });\nconst noter = (d, titre, detail = '') => d.journal.push({ t: Date.now(), titre, detail });\n\n// Habillage commun des emails\nconst emailHtml = (surtitre, titre, corps) => `\n<div style=\"margin:0;padding:24px 12px;background:#eef1f3;font-family:'Segoe UI',Arial,sans-serif;color:#1d2b36\">\n<div style=\"max-width:600px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden\">\n<div style=\"padding:22px 26px;background:#1f3a4d;color:#ffffff\">\n<div style=\"font-size:13px;color:#c9d8e2\">${surtitre}</div>\n<div style=\"font-size:22px;font-weight:600;margin-top:4px;line-height:1.3\">${titre}</div>\n</div>\n<div style=\"padding:22px 26px;font-size:15px;line-height:1.55\">${corps}</div>\n<div style=\"padding:14px 26px;border-top:1px solid #e3e8ec;font-size:12px;color:#5d6d79\">Démonstration pour ${echap(ENTREPRISE)}, entreprise fictive.</div></div></div>`;\n// Ce que la page de démonstration affiche.\nconst demandes = $('Lire les demandes').all().map((i) => i.json).filter((r) => r.details).map((r) => JSON.parse(r.details)).sort((a, b) => b.debut - a.debut);\nconst visites = $input.all().map((i) => i.json).filter((v) => v.iso);\nconst duJour = (iso) => visites.filter((v) => v.iso === iso).sort((a, b) => (a.heure < b.heure ? -1 : 1))\n  .map(({ ref, heure, commune, client, type }) => ({ ref, heure: heureTexte(heure), commune, client, type }));\nconst jours = [isoParis(new Date()), ...joursOuvres(isoParis(new Date()), 8)].filter(estOuvre)\n  .map((iso) => ({ iso, titre: jourLong(iso), visites: duJour(iso) }));\nreturn [{ json: { demandes: demandes.slice(0, 6), jours } }];\n"
+      }
+    },
+    {
+      "id": "0e580656-ad06-5c57-9cf5-6dc70514f984",
+      "name": "Envoyer l'état",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        180
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "03654330-2c59-5941-be72-260c2357abdb",
+      "name": "Remettre à zéro",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        360
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "appel-manque/remise-a-zero",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "de0fa730-de67-5847-a480-030dd62b0756"
+    },
+    {
+      "id": "d1f53e0f-667e-506c-a052-76936824edcc",
+      "name": "Créer la table des demandes",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        360
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "appels_demandes",
+        "columns": {
+          "column": [
+            {
+              "name": "ref",
+              "type": "string"
+            },
+            {
+              "name": "etape",
+              "type": "string"
+            },
+            {
+              "name": "details",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "94a18b94-f9b4-5faf-b1c9-beb1c442337e",
+      "name": "Créer la table des visites",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        360
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "appels_visites",
+        "columns": {
+          "column": [
+            {
+              "name": "ref",
+              "type": "string"
+            },
+            {
+              "name": "iso",
+              "type": "string"
+            },
+            {
+              "name": "heure",
+              "type": "string"
+            },
+            {
+              "name": "commune",
+              "type": "string"
+            },
+            {
+              "name": "lat",
+              "type": "number"
+            },
+            {
+              "name": "lon",
+              "type": "number"
+            },
+            {
+              "name": "client",
+              "type": "string"
+            },
+            {
+              "name": "type",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "9311f0c1-ee1e-5038-b7e8-10dc2dfc1696",
+      "name": "Vider les demandes",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        360
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_demandes"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "2962be55-32c8-5de9-b586-cefe6ae67f99",
+      "name": "Vider les visites",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        360
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_visites"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "6a1289d5-0431-5712-bb74-641400ef3117",
+      "name": "Exemples fictifs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        360
+      ],
+      "parameters": {
+        "jsCode": "// Fonctions communes, recopiées en tête de chaque nœud Code par build_workflows.py.\nconst CONFIG = {\"entreprise\": \"Peinture Démo\", \"email_artisan\": \"artisan@example.com\", \"base\": {\"commune\": \"Guingamp\", \"lat\": 48.5626, \"lon\": -3.1505}, \"ollama\": {\"url\": \"http://host.docker.internal:11434\", \"modele\": \"mistral\"}}; // remplacé par le contenu de config.json à la génération\nconst ENTREPRISE = CONFIG.entreprise;\nconst EMAIL_ARTISAN = CONFIG.email_artisan;\nconst BASE = CONFIG.base;\nconst TZ = 'Europe/Paris';\nconst isoParis = (d) => d.toLocaleDateString('sv-SE', { timeZone: TZ });\nconst heureParis = (d) => d.toLocaleTimeString('fr-FR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });\nconst ajouterJours = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);\nconst jourLong = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');\nconst heureTexte = (h) => h.replace(/^0/, '').replace(':', ' h ').replace(/ h 00$/, ' h');\nconst sansAccent = (t) => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/-/g, ' ').replace(/\\s+/g, ' ').trim();\nconst echap = (t) => String(t ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst euros = (n) => String(Math.round(n)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ') + ' €';\nconst surfaceTexte = (m2) => String(m2).replace('.', ',') + ' m²';\n\n// Distance routière approchée : vol d'oiseau + 25 %\nfunction km(a, b) {\n  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;\n  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;\n  return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25);\n}\n\n// Les 11 jours fériés nationaux d'une année, au format AAAA-MM-JJ : 8 dates fixes, puis le lundi de Pâques (Pâques + 1),\n// l'Ascension (+ 39) et le lundi de Pentecôte (+ 50). Pâques est calculé avec l'algorithme de Meeus/Jones/Butcher,\n// valable pour toute année du calendrier grégorien ; les lettres a à m sont celles de sa forme publiée.\nfunction joursFeries(annee) {\n  const a = annee % 19, b = Math.floor(annee / 100), c = annee % 100, d = Math.floor(b / 4), e = b % 4;\n  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;\n  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);\n  const mois = Math.floor((h + l - 7 * m + 114) / 31), jour = ((h + l - 7 * m + 114) % 31) + 1;\n  const paques = `${annee}-${String(mois).padStart(2, '0')}-${String(jour).padStart(2, '0')}`;\n  return ['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].map((x) => `${annee}-${x}`)\n    .concat([1, 39, 50].map((n) => ajouterJours(paques, n)));\n}\nconst estOuvre = (iso) => {\n  const j = new Date(iso + 'T12:00:00Z').getUTCDay();\n  return j !== 0 && j !== 6 && !joursFeries(+iso.slice(0, 4)).includes(iso);\n};\nfunction joursOuvres(depuis, nombre) {\n  const liste = [];\n  for (let n = 1; liste.length < nombre; n++) { const j = ajouterJours(depuis, n); if (estOuvre(j)) liste.push(j); }\n  return liste;\n}\n\n// Deux visites se gênent si elles commencent à moins de 1 h 30 l'une de l'autre\nconst minutes = (h) => +h.slice(0, 2) * 60 + +h.slice(3);\nconst seGenent = (heureA, heureB) => Math.abs(minutes(heureA) - minutes(heureB)) < 90;\n\n// Suivi d'une demande\nconst ligne = (d) => ({ ref: d.ref, etape: d.etape, details: JSON.stringify(d) });\nconst dire = (d, de, texte) => d.messages.push({ de, texte, t: Date.now(), heure: heureParis(new Date()) });\nconst noter = (d, titre, detail = '') => d.journal.push({ t: Date.now(), titre, detail });\n\n// Habillage commun des emails\nconst emailHtml = (surtitre, titre, corps) => `\n<div style=\"margin:0;padding:24px 12px;background:#eef1f3;font-family:'Segoe UI',Arial,sans-serif;color:#1d2b36\">\n<div style=\"max-width:600px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden\">\n<div style=\"padding:22px 26px;background:#1f3a4d;color:#ffffff\">\n<div style=\"font-size:13px;color:#c9d8e2\">${surtitre}</div>\n<div style=\"font-size:22px;font-weight:600;margin-top:4px;line-height:1.3\">${titre}</div>\n</div>\n<div style=\"padding:22px 26px;font-size:15px;line-height:1.55\">${corps}</div>\n<div style=\"padding:14px 26px;border-top:1px solid #e3e8ec;font-size:12px;color:#5d6d79\">Démonstration pour ${echap(ENTREPRISE)}, entreprise fictive.</div></div></div>`;\n// Données de départ, toutes fictives : quelques interventions déjà inscrites à l'agenda.\nconst j = joursOuvres(isoParis(new Date()), 8);\nconst v = (iso, heure, commune, lat, lon, client, type) => ({ json: { ref: 'exemple', iso, heure, commune, lat, lon, client, type } });\nreturn [\n  v(j[0], '10:00', 'Guingamp', 48.5626, -3.1505, 'Mme Le Bihan', 'chantier'),\n  v(j[1], '10:00', 'Bégard', 48.6357, -3.2893, 'M. Martin', 'chantier'),\n  v(j[2], '09:30', 'Paimpol', 48.7787, -3.0466, 'SCI Kerjean', 'chantier'),\n  v(j[4], '14:30', 'Lannion', 48.7326, -3.4566, 'M. Prigent', 'visite'),\n  v(j[5], '10:00', 'Châtelaudren-Plouagat', 48.537, -2.9986, 'Mme Corre', 'chantier'),\n  v(j[7], '14:00', 'Callac', 48.4046, -3.427, 'M. Hamon', 'visite'),\n];\n"
+      }
+    },
+    {
+      "id": "c86a077e-5fda-57f0-9e1c-7dbc3ace2ee3",
+      "name": "Remplir l'agenda",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        360
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_visites"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "iso",
+              "displayName": "iso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "heure",
+              "displayName": "heure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "commune",
+              "displayName": "commune",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lat",
+              "displayName": "lat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lon",
+              "displayName": "lon",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "client",
+              "displayName": "client",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "value": {
+            "ref": "={{ $json.ref }}",
+            "iso": "={{ $json.iso }}",
+            "heure": "={{ $json.heure }}",
+            "commune": "={{ $json.commune }}",
+            "lat": "={{ $json.lat }}",
+            "lon": "={{ $json.lon }}",
+            "client": "={{ $json.client }}",
+            "type": "={{ $json.type }}"
+          }
+        }
+      }
+    },
+    {
+      "id": "6edbad69-5693-5a6e-9bf6-d8ec44148496",
+      "name": "Terminé",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        360
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Ouvrir la page": {
+      "main": [
+        [
+          {
+            "node": "Afficher la page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demander l'état": {
+      "main": [
+        [
+          {
+            "node": "Lire les demandes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire les demandes": {
+      "main": [
+        [
+          {
+            "node": "Lire l'agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire l'agenda": {
+      "main": [
+        [
+          {
+            "node": "Préparer l'affichage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer l'affichage": {
+      "main": [
+        [
+          {
+            "node": "Envoyer l'état",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remettre à zéro": {
+      "main": [
+        [
+          {
+            "node": "Créer la table des demandes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer la table des demandes": {
+      "main": [
+        [
+          {
+            "node": "Créer la table des visites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer la table des visites": {
+      "main": [
+        [
+          {
+            "node": "Vider les demandes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vider les demandes": {
+      "main": [
+        [
+          {
+            "node": "Vider les visites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vider les visites": {
+      "main": [
+        [
+          {
+            "node": "Exemples fictifs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exemples fictifs": {
+      "main": [
+        [
+          {
+            "node": "Remplir l'agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remplir l'agenda": {
+      "main": [
+        [
+          {
+            "node": "Terminé",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris",
+    "saveDataSuccessExecution": "none"
+  }
+}

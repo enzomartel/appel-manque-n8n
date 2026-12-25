@@ -1,0 +1,12 @@
+{
+  "name": "appel-manque-n8n",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Workflows n8n : d'un appel manqué à une visite réservée, avec un modèle local dont chaque réponse est vérifiée",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "generer": "python build_workflows.py",
+    "evaluer": "node evaluation/evaluer.js"
+  }
+}

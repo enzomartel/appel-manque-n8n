@@ -1,0 +1,331 @@
+{
+  "id": "appelManque01",
+  "name": "Appel manqué - 1. Appel manqué",
+  "active": false,
+  "nodes": [
+    {
+      "id": "e6c7758d-a05c-5715-bf69-a456e329cd97",
+      "name": "Appel manqué",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "appel-manque/appel",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "a402bc11-471f-5238-b894-e6b355a73384"
+    },
+    {
+      "id": "2ca6bb0a-cc81-574a-8f4c-0f29fe4be781",
+      "name": "Ouvrir la demande",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Fonctions communes, recopiées en tête de chaque nœud Code par build_workflows.py.\nconst CONFIG = {\"entreprise\": \"Peinture Démo\", \"email_artisan\": \"artisan@example.com\", \"base\": {\"commune\": \"Guingamp\", \"lat\": 48.5626, \"lon\": -3.1505}, \"ollama\": {\"url\": \"http://host.docker.internal:11434\", \"modele\": \"mistral\"}}; // remplacé par le contenu de config.json à la génération\nconst ENTREPRISE = CONFIG.entreprise;\nconst EMAIL_ARTISAN = CONFIG.email_artisan;\nconst BASE = CONFIG.base;\nconst TZ = 'Europe/Paris';\nconst isoParis = (d) => d.toLocaleDateString('sv-SE', { timeZone: TZ });\nconst heureParis = (d) => d.toLocaleTimeString('fr-FR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });\nconst ajouterJours = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);\nconst jourLong = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');\nconst heureTexte = (h) => h.replace(/^0/, '').replace(':', ' h ').replace(/ h 00$/, ' h');\nconst sansAccent = (t) => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/-/g, ' ').replace(/\\s+/g, ' ').trim();\nconst echap = (t) => String(t ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst euros = (n) => String(Math.round(n)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ') + ' €';\nconst surfaceTexte = (m2) => String(m2).replace('.', ',') + ' m²';\n\n// Distance routière approchée : vol d'oiseau + 25 %\nfunction km(a, b) {\n  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;\n  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;\n  return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25);\n}\n\n// Les 11 jours fériés nationaux d'une année, au format AAAA-MM-JJ : 8 dates fixes, puis le lundi de Pâques (Pâques + 1),\n// l'Ascension (+ 39) et le lundi de Pentecôte (+ 50). Pâques est calculé avec l'algorithme de Meeus/Jones/Butcher,\n// valable pour toute année du calendrier grégorien ; les lettres a à m sont celles de sa forme publiée.\nfunction joursFeries(annee) {\n  const a = annee % 19, b = Math.floor(annee / 100), c = annee % 100, d = Math.floor(b / 4), e = b % 4;\n  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;\n  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);\n  const mois = Math.floor((h + l - 7 * m + 114) / 31), jour = ((h + l - 7 * m + 114) % 31) + 1;\n  const paques = `${annee}-${String(mois).padStart(2, '0')}-${String(jour).padStart(2, '0')}`;\n  return ['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].map((x) => `${annee}-${x}`)\n    .concat([1, 39, 50].map((n) => ajouterJours(paques, n)));\n}\nconst estOuvre = (iso) => {\n  const j = new Date(iso + 'T12:00:00Z').getUTCDay();\n  return j !== 0 && j !== 6 && !joursFeries(+iso.slice(0, 4)).includes(iso);\n};\nfunction joursOuvres(depuis, nombre) {\n  const liste = [];\n  for (let n = 1; liste.length < nombre; n++) { const j = ajouterJours(depuis, n); if (estOuvre(j)) liste.push(j); }\n  return liste;\n}\n\n// Deux visites se gênent si elles commencent à moins de 1 h 30 l'une de l'autre\nconst minutes = (h) => +h.slice(0, 2) * 60 + +h.slice(3);\nconst seGenent = (heureA, heureB) => Math.abs(minutes(heureA) - minutes(heureB)) < 90;\n\n// Suivi d'une demande\nconst ligne = (d) => ({ ref: d.ref, etape: d.etape, details: JSON.stringify(d) });\nconst dire = (d, de, texte) => d.messages.push({ de, texte, t: Date.now(), heure: heureParis(new Date()) });\nconst noter = (d, titre, detail = '') => d.journal.push({ t: Date.now(), titre, detail });\n\n// Habillage commun des emails\nconst emailHtml = (surtitre, titre, corps) => `\n<div style=\"margin:0;padding:24px 12px;background:#eef1f3;font-family:'Segoe UI',Arial,sans-serif;color:#1d2b36\">\n<div style=\"max-width:600px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden\">\n<div style=\"padding:22px 26px;background:#1f3a4d;color:#ffffff\">\n<div style=\"font-size:13px;color:#c9d8e2\">${surtitre}</div>\n<div style=\"font-size:22px;font-weight:600;margin-top:4px;line-height:1.3\">${titre}</div>\n</div>\n<div style=\"padding:22px 26px;font-size:15px;line-height:1.55\">${corps}</div>\n<div style=\"padding:14px 26px;border-top:1px solid #e3e8ec;font-size:12px;color:#5d6d79\">Démonstration pour ${echap(ENTREPRISE)}, entreprise fictive.</div></div></div>`;\n// Un appel n'a pas été décroché : on ouvre une demande et on écrit tout de suite au client.\nconst numero = String($input.first().json.body?.numero || '06 39 98 00 00').replace(/[^\\d+ ]/g, '').slice(0, 20);\nconst d = {\n  ref: 'D' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),\n  numero, debut: Date.now(), etape: 'sms', messages: [], journal: [], questions: 0,\n  fiche: null, creneaux: [], rdv: null, preferences: {},\n};\nnoter(d, 'Appel manqué repéré', numero);\ndire(d, 'entreprise', `Bonjour, ici ${ENTREPRISE}. Nous sommes sur un chantier et n'avons pas pu décrocher. `\n  + 'Dites-nous ici quels travaux vous prévoyez et dans quelle commune, nous nous en occupons.');\nnoter(d, 'Message envoyé au client', 'Sans intervention de l\\'artisan');\nreturn [{ json: ligne(d) }];\n"
+      }
+    },
+    {
+      "id": "cfcd4120-9c57-54d2-9cc7-586bad9e9044",
+      "name": "Enregistrer la demande",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_demandes"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "etape",
+              "displayName": "etape",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "details",
+              "displayName": "details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "value": {
+            "ref": "={{ $json.ref }}",
+            "etape": "={{ $json.etape }}",
+            "details": "={{ $json.details }}"
+          }
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ref",
+              "condition": "eq",
+              "keyValue": "={{ $json.ref }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0e1a8a75-baf7-5503-be80-e0d5ad0f435c",
+      "name": "Confirmer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ref: $json.ref }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "7392df48-113d-582c-a15f-359cd9a4ad44",
+      "name": "Attendre une réponse",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "amount": 60,
+        "unit": "seconds"
+      },
+      "webhookId": "d90c6c7c-b1e6-5c0f-9fa1-8612a52fed0e"
+    },
+    {
+      "id": "47b7a93a-5fce-5834-ab3c-b7e6e9d37e69",
+      "name": "Relire la demande",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_demandes"
+        },
+        "matchType": "allConditions",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ref",
+              "condition": "eq",
+              "keyValue": "={{ $('Ouvrir la demande').first().json.ref }}"
+            }
+          ]
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "267f44c0-81bb-540e-9db0-288d45719fa4",
+      "name": "Relancer une seule fois",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Fonctions communes, recopiées en tête de chaque nœud Code par build_workflows.py.\nconst CONFIG = {\"entreprise\": \"Peinture Démo\", \"email_artisan\": \"artisan@example.com\", \"base\": {\"commune\": \"Guingamp\", \"lat\": 48.5626, \"lon\": -3.1505}, \"ollama\": {\"url\": \"http://host.docker.internal:11434\", \"modele\": \"mistral\"}}; // remplacé par le contenu de config.json à la génération\nconst ENTREPRISE = CONFIG.entreprise;\nconst EMAIL_ARTISAN = CONFIG.email_artisan;\nconst BASE = CONFIG.base;\nconst TZ = 'Europe/Paris';\nconst isoParis = (d) => d.toLocaleDateString('sv-SE', { timeZone: TZ });\nconst heureParis = (d) => d.toLocaleTimeString('fr-FR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });\nconst ajouterJours = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);\nconst jourLong = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');\nconst heureTexte = (h) => h.replace(/^0/, '').replace(':', ' h ').replace(/ h 00$/, ' h');\nconst sansAccent = (t) => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/-/g, ' ').replace(/\\s+/g, ' ').trim();\nconst echap = (t) => String(t ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst euros = (n) => String(Math.round(n)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ') + ' €';\nconst surfaceTexte = (m2) => String(m2).replace('.', ',') + ' m²';\n\n// Distance routière approchée : vol d'oiseau + 25 %\nfunction km(a, b) {\n  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;\n  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;\n  return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25);\n}\n\n// Les 11 jours fériés nationaux d'une année, au format AAAA-MM-JJ : 8 dates fixes, puis le lundi de Pâques (Pâques + 1),\n// l'Ascension (+ 39) et le lundi de Pentecôte (+ 50). Pâques est calculé avec l'algorithme de Meeus/Jones/Butcher,\n// valable pour toute année du calendrier grégorien ; les lettres a à m sont celles de sa forme publiée.\nfunction joursFeries(annee) {\n  const a = annee % 19, b = Math.floor(annee / 100), c = annee % 100, d = Math.floor(b / 4), e = b % 4;\n  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;\n  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);\n  const mois = Math.floor((h + l - 7 * m + 114) / 31), jour = ((h + l - 7 * m + 114) % 31) + 1;\n  const paques = `${annee}-${String(mois).padStart(2, '0')}-${String(jour).padStart(2, '0')}`;\n  return ['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].map((x) => `${annee}-${x}`)\n    .concat([1, 39, 50].map((n) => ajouterJours(paques, n)));\n}\nconst estOuvre = (iso) => {\n  const j = new Date(iso + 'T12:00:00Z').getUTCDay();\n  return j !== 0 && j !== 6 && !joursFeries(+iso.slice(0, 4)).includes(iso);\n};\nfunction joursOuvres(depuis, nombre) {\n  const liste = [];\n  for (let n = 1; liste.length < nombre; n++) { const j = ajouterJours(depuis, n); if (estOuvre(j)) liste.push(j); }\n  return liste;\n}\n\n// Deux visites se gênent si elles commencent à moins de 1 h 30 l'une de l'autre\nconst minutes = (h) => +h.slice(0, 2) * 60 + +h.slice(3);\nconst seGenent = (heureA, heureB) => Math.abs(minutes(heureA) - minutes(heureB)) < 90;\n\n// Suivi d'une demande\nconst ligne = (d) => ({ ref: d.ref, etape: d.etape, details: JSON.stringify(d) });\nconst dire = (d, de, texte) => d.messages.push({ de, texte, t: Date.now(), heure: heureParis(new Date()) });\nconst noter = (d, titre, detail = '') => d.journal.push({ t: Date.now(), titre, detail });\n\n// Habillage commun des emails\nconst emailHtml = (surtitre, titre, corps) => `\n<div style=\"margin:0;padding:24px 12px;background:#eef1f3;font-family:'Segoe UI',Arial,sans-serif;color:#1d2b36\">\n<div style=\"max-width:600px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden\">\n<div style=\"padding:22px 26px;background:#1f3a4d;color:#ffffff\">\n<div style=\"font-size:13px;color:#c9d8e2\">${surtitre}</div>\n<div style=\"font-size:22px;font-weight:600;margin-top:4px;line-height:1.3\">${titre}</div>\n</div>\n<div style=\"padding:22px 26px;font-size:15px;line-height:1.55\">${corps}</div>\n<div style=\"padding:14px 26px;border-top:1px solid #e3e8ec;font-size:12px;color:#5d6d79\">Démonstration pour ${echap(ENTREPRISE)}, entreprise fictive.</div></div></div>`;\n// Toujours pas de réponse : une seule relance, jamais plus.\nconst d = JSON.parse($input.first().json.details || 'null');\nif (!d || d.etape !== 'sms' || d.relance) return [];\nd.relance = true;\ndire(d, 'entreprise', `C'est encore ${ENTREPRISE}. Si votre projet est toujours d'actualité, deux mots suffisent : les travaux et la commune. Sinon, ignorez ce message.`);\nnoter(d, 'Pas de réponse : une relance envoyée', 'Une seule, pour ne pas insister');\nreturn [{ json: ligne(d) }];\n"
+      }
+    },
+    {
+      "id": "b09bb9b8-be49-53e3-b1a6-8a5b50409575",
+      "name": "Enregistrer la relance",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "appels_demandes"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "etape",
+              "displayName": "etape",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "details",
+              "displayName": "details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "value": {
+            "ref": "={{ $json.ref }}",
+            "etape": "={{ $json.etape }}",
+            "details": "={{ $json.details }}"
+          }
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ref",
+              "condition": "eq",
+              "keyValue": "={{ $json.ref }}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Appel manqué": {
+      "main": [
+        [
+          {
+            "node": "Ouvrir la demande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ouvrir la demande": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer la demande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrer la demande": {
+      "main": [
+        [
+          {
+            "node": "Confirmer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmer": {
+      "main": [
+        [
+          {
+            "node": "Attendre une réponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendre une réponse": {
+      "main": [
+        [
+          {
+            "node": "Relire la demande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relire la demande": {
+      "main": [
+        [
+          {
+            "node": "Relancer une seule fois",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relancer une seule fois": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer la relance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  }
+}

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aucune demande perdue</title>
+<style>
+  :root { --encre: #1d2b36; --doux: #566773; --trait: #d7dee3; --fond: #eef1f3; --carte: #fff; --bleu: #1f3a4d; --rouge: #a8401f }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 "Segoe UI", system-ui, sans-serif }
+  h2 { font-size: 16px; margin: 0 0 12px; font-weight: 600 }
+  ol { list-style: none; margin: 0; padding: 0 }
+
+  header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 18px 28px; background: var(--bleu); color: #fff }
+  header div { flex: 1 1 300px }
+  header p { margin: 0; color: #c9d8e2; font-size: 14px }
+  h1 { font-size: 22px; margin: 0; font-weight: 600 }
+
+  button { font: inherit; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid #7fb2d1; outline-offset: 2px }
+  button:disabled { opacity: .5; cursor: default }
+  .fort { background: #f2b63c; color: #2b2003; font-weight: 600 }
+  .discret { background: transparent; color: #fff; border: 1px solid #6f8ca0 }
+
+  main { display: grid; grid-template-columns: 340px minmax(260px, 1fr) minmax(320px, 1.15fr); gap: 24px; padding: 24px 28px; max-width: 1500px; margin: auto; align-items: start }
+  .carte { background: var(--carte); border-radius: 12px; padding: 18px 20px }
+  .carte + .carte { margin-top: 20px }
+  .vide { color: var(--doux); margin: 0 }
+  #erreur { margin: 16px 28px 0; padding: 12px 16px; background: #fbeae6; color: #7a2c14; border-radius: 8px }
+
+  /* Téléphone du client */
+  .tel { background: #17232c; border-radius: 34px; padding: 12px }
+  .ecran { background: #fff; border-radius: 24px; height: 620px; display: flex; flex-direction: column; overflow: hidden }
+  .haut { padding: 14px 18px; border-bottom: 1px solid var(--trait); font-weight: 600 }
+  .haut small { display: block; font-weight: 400; color: var(--doux) }
+  #fil { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px }
+  .bulle { max-width: 85%; padding: 9px 13px; border-radius: 16px; white-space: pre-line; overflow-wrap: anywhere; font-size: 15px; line-height: 1.4 }
+  .entreprise { background: #e6ebee; align-self: flex-start; border-bottom-left-radius: 4px }
+  .client { background: #1c6d9e; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px }
+  .ecrit { color: var(--doux); font-size: 14px }
+  .saisie { border-top: 1px solid var(--trait); padding: 10px }
+  .saisie form { display: flex; gap: 8px }
+  .saisie button { background: #1c6d9e; color: #fff; padding: 8px 12px }
+  textarea { flex: 1; min-width: 0; font: inherit; font-size: 15px; border: 1px solid #b5c1c9; border-radius: 12px; padding: 8px 10px; resize: none; height: 62px; color: inherit; background: #fff }
+  .idees { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px }
+  .saisie .idees button { background: #e3edf3; color: var(--bleu); font-size: 13px; padding: 6px 10px }
+
+  /* Journal, fiche, agenda */
+  #journal li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--trait) }
+  #journal li:first-child { border: 0; padding-top: 0 }
+  #journal li.seul { display: block }
+  #journal time { color: var(--doux); font-size: 14px; font-variant-numeric: tabular-nums }
+  #journal b { font-weight: 600 }
+  #journal span { display: block; color: var(--doux); font-size: 14px }
+  .titre { font-size: 19px; font-weight: 600; margin: 0 0 10px }
+  .urgent { color: var(--rouge) }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0 }
+  dt { color: var(--doux) }
+  dd { margin: 0; overflow-wrap: anywhere }
+  .jour { display: grid; grid-template-columns: 165px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--trait); font-size: 15px }
+  .jour:first-child { border: 0 }
+  .jour > span { color: var(--doux) }
+  .jour p { margin: 0 }
+  .jour .neuf { background: #dff0e6; color: #17482d; border-radius: 6px; padding: 3px 8px; margin: 2px -8px; font-weight: 600 }
+
+  @media (max-width: 1080px) {
+    main { grid-template-columns: 1fr; padding: 18px 16px }
+    .tel { max-width: 380px; width: 100%; margin: auto }
+    .ecran { height: 540px }
+    header { padding: 16px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Aucune demande perdue</h1><p>Démonstration avec une entreprise fictive. Les SMS sont simulés, l'agenda et la grille de prix sont fictifs.</p></div>
+  <button class="fort" id="appel">Simuler un appel manqué</button>
+  <button class="discret" id="zero">Remettre à zéro</button>
+</header>
+<div id="erreur" role="alert" hidden></div>
+<main>
+  <section>
+    <h2>Le téléphone du client</h2>
+    <div class="tel"><div class="ecran">
+      <div class="haut"><span id="entreprise">__ENTREPRISE__</span><small id="numero">En attente d'un appel</small></div>
+      <div id="fil" aria-live="polite"></div>
+      <div class="saisie">
+        <div class="idees" id="idees"></div>
+        <form id="envoi"><textarea id="texte" aria-label="Réponse du client" placeholder="Réponse du client" disabled></textarea><button disabled>Envoyer</button></form>
+      </div>
+    </div></div>
+  </section>
+  <section class="carte">
+    <h2>Ce qui se passe pendant que l'artisan travaille</h2>
+    <ol id="journal"><li class="seul"><p class="vide">Cliquez sur « Simuler un appel manqué ».</p></li></ol>
+  </section>
+  <section>
+    <div class="carte"><h2>Ce que l'artisan retrouve le soir</h2><div id="fiche"><p class="vide">La demande apparaîtra ici, prête à traiter.</p></div></div>
+    <div class="carte"><h2>Son agenda</h2><div id="agenda"></div></div>
+  </section>
+</main>
+<script>
+const API = (location.protocol.startsWith('http') ? location.origin : 'http://localhost:5678') + '/webhook/appel-manque/';
+const IDEES = [
+  ['Façade', 'Bonjour, je voudrais refaire la façade de ma maison à Plouagat, à peu près 140 m² de murs, pour le printemps si possible. Yann Le Goff'],
+  ['Urgence', 'Bonjour, on a un dégât des eaux au plafond du salon, la peinture cloque et ça goutte encore. Environ 25 m2, à Bégard. Mme Riou'],
+  ['Demande vague', "C'est pour un devis"],
+];
+
+const $ = (id) => document.getElementById(id);
+let ref = null;       // demande suivie par la page
+let demande = null;   // son dernier état connu
+let occupe = false;   // message envoyé, réponse attendue
+let envoiA = 0;       // nombre de messages au moment de l'envoi
+let dernierRendu = '';
+
+// Tout le texte passe par textContent : un message contenant du HTML est affiché, jamais interprété.
+const el = (balise, classe, texte) => {
+  const e = document.createElement(balise);
+  if (classe) e.className = classe;
+  if (texte !== undefined) e.textContent = texte;
+  return e;
+};
+const eur = (n) => n.toLocaleString('fr-FR') + ' €';
+const erreur = (texte) => { $('erreur').hidden = !texte; $('erreur').textContent = texte || ''; };
+
+async function poster(chemin, corps) {
+  const r = await fetch(API + chemin, { method: 'POST', body: new URLSearchParams(corps) });
+  if (!r.ok) throw new Error(r.status);
+  return r;
+}
+
+function dessinerAgenda(jours) {
+  $('agenda').replaceChildren(...jours.map((j) => {
+    const visites = el('div');
+    if (!j.visites.length) visites.append(el('p', 'vide', 'Libre'));
+    j.visites.forEach((v) => visites.append(el('p', ref && v.ref === ref ? 'neuf' : '', `${v.heure} · ${v.commune}, ${v.client}`)));
+    const jour = el('div', 'jour');
+    jour.append(el('span', '', j.titre), visites);
+    return jour;
+  }));
+}
+
+function dessinerConversation(d) {
+  const fil = $('fil');
+  $('numero').textContent = 'Conversation avec ' + d.numero;
+  fil.replaceChildren(...d.messages.map((m) => el('div', 'bulle ' + (m.de === 'client' ? 'client' : 'entreprise'), m.texte)));
+  if (d.etape === 'analyse' || occupe) fil.append(el('div', 'ecrit', $('entreprise').textContent + ' écrit…'));
+  fil.scrollTop = fil.scrollHeight;
+}
+
+function dessinerJournal(d) {
+  $('journal').replaceChildren(...d.journal.map((x) => {
+    const s = Math.round((x.t - d.debut) / 1000);
+    const texte = el('div');
+    texte.append(el('b', '', x.titre));
+    if (x.detail) texte.append(el('span', '', x.detail));
+    const l = el('li');
+    l.append(el('time', '', s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60)), texte);
+    return l;
+  }));
+}
+
+function dessinerFiche(d) {
+  const f = d.fiche;
+  if (!f || d.etape === 'analyse') return;
+  const dl = el('dl');
+  const rang = (a, b) => { if (b) dl.append(el('dt', '', a), el('dd', '', b)); };
+  rang('Téléphone', d.numero);
+  rang('Travaux', f.travaux ? f.travaux + (f.surface ? `, ${String(f.surface).replace('.', ',')} m²` : '') : 'À préciser');
+  rang('Lieu', f.commune ? f.commune + (f.km != null ? `, environ ${f.km} km` : '') : 'À préciser');
+  rang('Souhait', f.delai);
+  rang('Montant probable', f.estimation ? `${eur(f.estimation[0])} à ${eur(f.estimation[1])} (grille fictive)` : '');
+  rang('Visite', d.rdv ? d.rdv.texte : 'Pas encore réservée');
+  if (d.rdv && d.rdv.voisin) rang('Trajet', `Déjà à ${d.rdv.voisin} ce jour-là` + (d.rdv.detour ? ` : ${d.rdv.detour} km de détour` : ''));
+  $('fiche').replaceChildren(el('p', 'titre' + (f.urgent ? ' urgent' : ''), (f.urgent ? 'Urgent : ' : '') + (f.nom || 'Client sans nom')), dl);
+}
+
+function dessinerSaisie(d) {
+  const ouvert = ['sms', 'question', 'creneaux'].includes(d.etape) && !occupe;
+  $('texte').disabled = !ouvert;
+  $('envoi').querySelector('button').disabled = !ouvert;
+  let idees = [];
+  if (ouvert && d.etape === 'creneaux') idees = d.creneaux.map((c, i) => [String(i + 1), String(i + 1), c.texte]);
+  else if (ouvert && d.etape === 'question') idees = [['Répondre', 'Repeindre deux chambres à Paimpol, 45 m²']];
+  else if (ouvert) idees = IDEES;
+  $('idees').replaceChildren(...idees.map(([nom, texte, aide]) => {
+    const b = el('button', '', nom);
+    b.type = 'button';
+    if (aide) b.title = aide;
+    b.onclick = () => { $('texte').value = texte; $('texte').focus(); };
+    return b;
+  }));
+}
+
+function dessiner(etat) {
+  demande = etat.demandes.find((x) => x.ref === ref) || null;
+  const rendu = JSON.stringify([demande, etat.jours, occupe]);
+  if (rendu === dernierRendu) return; // rien de neuf : on ne touche pas à la page
+  dernierRendu = rendu;
+  dessinerAgenda(etat.jours);
+  if (!demande) return;
+  dessinerConversation(demande);
+  dessinerJournal(demande);
+  dessinerFiche(demande);
+  dessinerSaisie(demande);
+}
+
+async function actualiser() {
+  try {
+    const r = await fetch(API + 'etat');
+    if (!r.ok) throw new Error(r.status);
+    const etat = await r.json();
+    const d = etat.demandes.find((x) => x.ref === ref);
+    if (occupe && d && d.messages.length > envoiA) occupe = false;
+    dessiner(etat);
+    erreur('');
+  } catch (x) {
+    erreur('La démonstration ne répond pas. Vérifiez que n8n est lancé, puis cliquez sur « Remettre à zéro ».');
+  }
+}
+
+$('appel').onclick = async () => {
+  $('appel').disabled = true;
+  try {
+    // 06 39 98 xx xx : plage réservée aux numéros fictifs
+    const fin = Array.from({ length: 2 }, () => String(Math.floor(Math.random() * 100)).padStart(2, '0')).join(' ');
+    ref = (await (await poster('appel', { numero: '06 39 98 ' + fin })).json()).ref;
+    $('fiche').replaceChildren(el('p', 'vide', 'La demande apparaîtra ici, prête à traiter.'));
+    $('texte').value = '';
+    occupe = false;
+    await actualiser();
+  } catch (x) {
+    erreur("L'appel n'a pas pu être simulé. Vérifiez que n8n est lancé.");
+  }
+  $('appel').disabled = false;
+};
+
+$('envoi').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const texte = $('texte').value.trim();
+  if (!texte || !demande) return;
+  $('texte').value = '';
+  occupe = true;
+  envoiA = demande.messages.length;
+  // « 2 », « le 2 », « le 2 svp » : choix d'un créneau. Le reste est un message ordinaire.
+  const numero = demande.etape === 'creneaux' && texte.match(/^\D{0,12}([1-3])\D{0,3}$/);
+  try {
+    if (numero && +numero[1] <= demande.creneaux.length) await poster('creneau', { ref, choix: numero[1] });
+    else await poster('reponse', { ref, texte });
+  } catch (x) {
+    occupe = false;
+    $('texte').value = texte;
+    erreur("Le message n'est pas parti. Réessayez.");
+  }
+};
+
+$('texte').onkeydown = (ev) => {
+  if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); $('envoi').requestSubmit(); }
+};
+
+$('zero').onclick = async () => {
+  $('zero').disabled = true;
+  try { await poster('remise-a-zero', {}); location.reload(); } catch (x) { erreur('La remise à zéro a échoué.'); }
+  $('zero').disabled = false;
+};
+
+(async function boucle() { await actualiser(); setTimeout(boucle, 1500); })();
+</script>
+</body>
+</html>

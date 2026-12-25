@@ -1,0 +1,6 @@
+{
+  "entreprise": "Peinture Démo",
+  "email_artisan": "artisan@example.com",
+  "base": { "commune": "Guingamp", "lat": 48.5626, "lon": -3.1505 },
+  "ollama": { "url": "http://host.docker.internal:11434", "modele": "mistral" }
+}
